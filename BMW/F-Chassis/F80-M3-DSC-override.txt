@@ -1,0 +1,38 @@
+# F80 M3 — DSC Override Research
+# Platform: F-Chassis · Module: DSC (Dynamic Stability Control)
+# ⚠️  Research use only. DSC affects active safety systems.
+
+## Architecture Note
+
+F80 M3 uses FRM (Footwell Module) not BDC. This makes it substantially easier
+to work with via direct CAFD coding than G-chassis equivalents.
+
+DSC module: BOSCH DSC8+ (F80 specific variant)
+Coding tool: E-sys 3.x / BimmerCode / Carly
+
+## M Mode DSC Behavior
+
+| Mode | DSC State | MDM Active | Intervention Threshold |
+|---|---|---|---|
+| Comfort | Full DSC | No | Low |
+| Sport | DSC reduced | No | Medium |
+| Sport+ | DSC reduced | Yes | High (rear only) |
+| Track (M button) | MDM | Yes | Minimal |
+| DSC OFF (hold) | Off | No | None |
+
+## CAFD Entries of Interest
+
+DSC_F80_MDM_THRESHOLD   | 00-03 (0=stock, 3=maximum permissive)
+DSC_LAUNCH_ENABLE       | 00=off 01=on (requires M DCT or M xDrive)
+DSC_CORNER_BRAKE        | 00=stock 01=enhanced (CBC tuning)
+DSC_HILL_HOLD           | 00/01
+
+## Community Log
+
+> @f80_track: MDM threshold at 03 on a stock tune caused rear step-out at corner exit
+> on wet track day — reverted to 02. 03 is track-dry only territory.
+
+## Resources
+
+- F80 DSC coding: https://www.m3post.com/forums/
+- Bosch DSC8 technical reference: SAE paper 2014-01-0174 (paywalled)

@@ -1,0 +1,40 @@
+# E92 — ZKE Body Module Research
+# Platform: E-Chassis · Module: ZKE (Central Body Electronics)
+# Generation: Pre-BDC, Pre-FRM — legacy architecture
+
+## Overview
+
+The E92 (2006–2013) uses the ZKE (Zentrale Karosserieelektronik) body module,
+which is the predecessor to the F-series FRM. Far simpler architecture —
+direct relay switching, minimal resistance monitoring.
+
+## Key Modules
+
+- ZKE IV/V — main body controller
+- EWS 4 — immobilizer
+- AKMB — mirror/folding
+- SZL — steering column stalk
+
+## Coding Tool
+
+**NCS Expert** (legacy) or **BimmerCode** for common items.
+E-sys does NOT support E-series. Use NCS Expert + DATEN files.
+
+```
+NCS Expert → F1 (VIN Read) → F3 (ECU) → ZKE
+→ Select CAFD → Modify → F6 (Code)
+```
+
+## Common ZKE Coding Tweaks
+
+| Feature | CAFD Key | Values |
+|---|---|---|
+| Comfort windows via remote | KOMF_FHBEDIENUNG | aktiv |
+| Fold mirrors on lock | AKMB_EINPARKEN | aktiv |
+| One-touch indicators | BLINKGEBER_TIPFUNKTION | 3_blink / 5_blink |
+| Auto lock speed | TUERSCHLOSS_FAHRG | ja |
+
+## Resources
+
+- E92 NCS Expert guide: https://www.e90post.com/forums/showthread.php?t=523669
+- DATEN file archive: https://www.bimmerforums.com (search "DATEN E92")

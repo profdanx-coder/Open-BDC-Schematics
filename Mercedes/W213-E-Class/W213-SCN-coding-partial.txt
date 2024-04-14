@@ -1,0 +1,34 @@
+# W213 SCN Coding — Partial Research Log
+# Tool: Vediamo 5.01 (offline mode)
+# Module: SAM_F (Front Signal Acquisition Module)
+# Vehicle: W213 E300 AMG Line (2019)
+# ⚠️  SCN tokens are VIN + timestamp bound — these values are illustrative
+
+[SAM_FRONT]
+variant=W213_AMG_LINE
+hw_rev=A5
+sw_rev=1.40.3
+
+# Lighting parameters (read from live session)
+DRL_HELLIGKEIT=75
+DRL_ENABLE=1
+TAGFAHRLICHT_MODUS=2          # 0=off 1=dim 2=full
+WILLKOMMENSLICHT_DAUER=20
+HOMELEUCHTEN_ZEIT=30
+AMBIENTLICHT_ZONE_A=FFFFFF
+AMBIENTLICHT_ZONE_B=FFFFFF
+AMBIENTLICHT_ZONE_C=1A2B3C
+LED_SEGMENT_ENABLE=11111111b  # all 8 segments active
+ADAPTIVE_HIGHBEAM=1
+CORNERING_LIGHTS=1
+
+# SCN Token block (anonymized)
+SCN_TOKEN=[REDACTED — VIN BOUND]
+SCN_DATE=2022-01-15
+SCN_MODULE=SAM_F
+SCN_STATUS=VALID
+
+# ── NOTES ──
+# Ambient zone C (#1A2B3C) was a user modification — factory is FFFFFF
+# Adaptive highbeam on AMG Line requires matching option code A615
+# Full SCN dump + coding guide: see community/FINDINGS_LOG.md pinned resources

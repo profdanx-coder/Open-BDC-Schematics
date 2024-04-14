@@ -1,0 +1,57 @@
+# G30 M550i — Raw CAN Session Log (Annotated)
+# Vehicle: 2021 M550i xDrive (LCI, build 09/2020)
+# Tool: SavvyCAN 2.0 + ENET
+# Bus: K-CAN3 (Body bus)
+# Duration: 8 minutes — startup, DRL cycle, lock/unlock, ambient test
+# Format: [elapsed_ms] [CAN_ID hex] [DLC] [DATA bytes hex] | [annotation]
+# ============================================================
+
+# ── IGNITION ON ──
+0000.000  0x100  8  00 01 00 00 00 00 00 00  | ZGW: normal mode, all subsystems online
+0000.010  0x2B3  1  01                        | BDC: DRL_MODE → ON
+0000.012  0x2B4  1  3F                        | BDC: DRL_BRIGHTNESS → 63 (100%)
+0000.015  0x4D0  1  01                        | BDC: ADAPTIVE_LED → active
+0000.017  0x4D1  2  01 FF                     | BDC: MATRIX_MODE=01, all segments=0xFF active
+0000.020  0x3A0  1  28                        | BDC: AUTO_LOCK_SPEED → 40kmh
+0000.025  0x3A1  1  01                        | BDC: AUTO_UNLOCK_ON_PARK → enabled
+0000.030  0x31A  1  1E                        | BDC: WELCOME_DURATION → 30s
+0000.035  0x4C1  3  1A 4A FF                  | BDC: AMBIENT_Z1 → #1A4AFF (ice blue)
+0000.040  0x4C2  3  1A 4A FF                  | BDC: AMBIENT_Z2 → #1A4AFF
+0000.200  0x3C0  8  01 00 00 00 00 00 00 00   | BDC: heartbeat frame (200ms cycle)
+
+# ── DRL CYCLE TEST (light switch OFF then ON) ──
+0015.000  0x2B3  1  00                        | User: lights OFF → DRL_MODE = 0x00
+0015.002  0x2B4  1  00                        | BDC: DRL_BRIGHTNESS → 0 (off)
+0015.800  0x2B3  1  01                        | User: lights ON → DRL_MODE = 0x01
+0015.802  0x2B4  1  3F                        | BDC: DRL_BRIGHTNESS → 63
+
+# ── LOCK CYCLE ──
+0120.000  0x1A0  2  01 00                     | Lock event: LOCKED
+0120.005  0x3B2  1  01                        | BDC: MIRROR_FOLD → folding
+0120.010  0x31A  1  1E                        | BDC: WELCOME_LIGHT → 30s timer start
+0120.015  0x4C1  3  1A 4A FF                  | BDC: ambient pulse on lock
+
+# ── UNLOCK CYCLE ──
+0180.000  0x1A0  2  00 01                     | Lock event: UNLOCKED
+0180.005  0x3B2  1  00                        | BDC: MIRROR_FOLD → unfolding
+0180.010  0x31B  1  0F                        | BDC: GOODBYE_LIGHT → 15s
+
+# ── AMBIENT COLOUR TEST (written via BimmerCode during session) ──
+0240.000  0x4C1  3  FF 00 00                  | Write test: Zone 1 → RED
+0240.100  0x4C1  3  00 FF 00                  | Write test: Zone 1 → GREEN
+0240.200  0x4C1  3  00 00 FF                  | Write test: Zone 1 → BLUE
+0240.300  0x4C1  3  FF FF 00                  | Write test: Zone 1 → YELLOW
+0240.400  0x4C1  3  1A 4A FF                  | Restore: Ice blue
+
+# ── RESISTANCE MONITOR FRAME (BDC_DIAG) ──
+0300.000  0x5A0  8  52 08 52 08 43 08 43 08   | Resistance monitor:
+                                               | Bytes 0-1: DRL_L = 0x0852 = 8.2Ω raw
+                                               | Bytes 2-3: DRL_R = 0x0852 = 8.2Ω
+                                               | Bytes 4-5: HL_L  = 0x0843 = 12.0Ω raw
+                                               | Bytes 6-7: HL_R  = 0x0843 = 12.0Ω
+
+# ── NOTES ──
+# Frame 0x5A0 is the BDC_DIAG resistance broadcast — cycles every 300ms
+# Raw value formula: resistance_ohm = raw_value * 0.001 (approx, not confirmed OEM)
+# Any deviation >15% from baseline in this frame triggers DTC generation
+# Zones 3-6 ambient frames not captured in this session — IDs unknown

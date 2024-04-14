@@ -1,0 +1,42 @@
+# G80 M3 — ZGW Gateway Trace (Partial)
+# Captured via: SavvyCAN + ENET on K-CAN3
+# Vehicle: 2021 G80 M3 Competition xDrive
+# Duration: 15 min idle + light switch cycle
+# Filtered: IDs 0x100–0x200 (ZGW domain)
+# ================================================================
+
+# Format: [Timestamp] [ID] [DLC] [DATA] [Decoded]
+
+[00:00.000] 0x100 8  00 01 00 00 00 00 00 00  | ZGW_STATUS: normal_mode
+[00:00.010] 0x101 4  00 00 FF 01              | RETROFIT_FLAGS: none_active
+[00:00.020] 0x110 2  00 00                    | OTA_STATUS: idle
+[00:00.100] 0x120 8  3F 00 01 01 00 3C 00 00  | PROXY_CAFD_SYNC
+[00:00.200] 0x130 3  01 28 01                 | SPEED_LOCK_CFG: 40kmh_autolock
+[00:00.500] 0x150 8  01 3F 01 00 00 00 01 01  | BDC_SYNC_FRAME_1
+[00:01.000] 0x151 8  00 28 00 1E 00 0F 00 00  | BDC_SYNC_FRAME_2
+[00:01.500] 0x160 2  01 01                    | COMFORT_ACCESS_STATUS: armed
+[00:02.000] 0x170 8  01 01 01 00 3C 28 01 00  | AMBIENT_MASTER_CONFIG
+[00:02.500] 0x180 4  00 00 00 00              | RESERVED / UNKNOWN
+
+# ── Light Switch Event (DRL ON) ──
+[00:05.000] 0x2B3 1  01                       | DRL_MODE → ON
+[00:05.002] 0x2B4 1  3F                       | DRL_BRIGHTNESS → 63 (100%)
+[00:05.010] 0x4D0 1  01                       | ADAPTIVE_LED → ACTIVE
+[00:05.011] 0x4D1 1  01                       | MATRIX_MODE → FULL
+
+# ── Lock Cycle ──
+[00:08.000] 0x1A0 2  01 00                    | LOCK_EVENT: locked
+[00:08.005] 0x31A 1  1E                       | WELCOME_LIGHT: 30s
+[00:08.010] 0x4C1 3  1A 2B 3C               | AMBIENT_Z1_RGB: #1A2B3C (dark blue)
+[00:08.500] 0x3B2 1  01                       | MIRROR_FOLD: folding
+
+# ── NOTES ──
+# G80 uses same BDC architecture as G30 (BODY1/BODY2 split)
+# M3-specific: additional CAFD block for M Mode (CAFD_MTRACK)
+# CAFD_MTRACK controls: launch control enable, DSC-M mode, M Traction thresholds
+# ZGW on G80 runs firmware v7.x — differs from G30 v6.x, proxy coding format changed
+# iDrive 8 interaction: some ambient settings route through HU (head unit) not BDC directly
+
+# ── WANTED ──
+# M3 specific: 0x180 block not decoded — possible MTRACK sync frame
+# Contributor: @g80_research_lab

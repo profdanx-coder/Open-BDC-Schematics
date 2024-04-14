@@ -1,0 +1,87 @@
+# W205 C63 AMG — SAM_F SCN / Vediamo Session Fragment (PARTIAL)
+# ═══════════════════════════════════════════════════════════════════════════
+# Vehicle:     W205 C63 AMG (M177, 2016 MY, EU spec)
+# Tool:        Vediamo 5.02 + DTS Monaco (offline bench — DO NOT REUSE TOKENS)
+# Status:      INCOMPLETE — SCN blocks redacted; parameter names community-translated
+# Last Updated: 2024-04-14 (community paste-up)
+# ═══════════════════════════════════════════════════════════════════════════
+# ⚠️  SCN tokens are VIN + timestamp + ECU certificate bound. Values below are
+#     RESEARCH ANNOTATIONS — not a turnkey coding file. Wrong SCN = brick risk.
+
+[SAM_F]
+variant=W205_AMG_V2
+hw_rev=B7
+sw_rev=2.18.4
+diag_addr=0x7A1                    # community-reported XENTRY addressing; verify per harness
+
+# ── SCN token envelope (structure only — payload REDACTED) ─────────────────
+# Observed layout from 2019 session log (3 contributors, 2 cars):
+#   [HDR 4B][VIN_HASH 8B][TIMESTAMP 4B][MODULE_ID 2B][PAYLOAD nB][SIG 16B]
+# Confidence: MED — pattern matches W213 SAM_F notes; W205-specific CRC unconfirmed
+
+SCN_TOKEN=[REDACTED — VIN BOUND — DO NOT PUBLISH LIVE]
+SCN_DATE=----/--/--
+SCN_MODULE=SAM_F
+SCN_STATUS=INVALID_IN_THIS_FILE
+
+# ── AMG DYNAMIC SELECT / DRIVE LOGIC (partial key list) ─────────────────────
+# Hex keys = CAFD/variant-coding style handles as logged from Vediamo variant view
+# NOT guaranteed 1:1 with public XENTRY "personalization" strings.
+
+| KEY (log)              | HEX / VALUE   | INTERPRETATION (community)              | CONF | SOURCE              |
+|------------------------|---------------|-----------------------------------------|------|---------------------|
+| AMG_DRIVE_MODE_DEFAULT | 0x2C4         | 00=Comfort 01=Sport 02=Sport+ 03=Race   | MED  | mbworld paste 2022  |
+| AMG_DYN_EXHAUST_MAP    | 0x2D0         | bitmask; bit0=sport flap bias           | LOW  | single bench read   |
+| AMG_TC_STAGE_PREF      | 0x2E8         | ties to ESP curve; AMG cars only        | LOW  | unverified          |
+| RACE_START_ENABLE      | 0x31A         | 00=off 01=enabled (market/OPF dependent)| MED  | EU C63 log          |
+
+AMG_DRIVE_MODE_DEFAULT=02          # Sport+ — user preference from session
+AMG_DYN_EXHAUST_MAP=0x03           # INFERRED — original line garbled in paste
+RACE_START_ENABLE=01               # launch / "RACE START" gate — see NOTES
+
+# ── EXHAUST FLAP (akustikmodul / flap actuator path) ─────────────────────────
+# W205 C63 routes exhaust valve command via ME (M177) + body-side harmonization.
+# SAM_F entries below are believed to be *permission / coordination* flags, not PWM.
+
+EXHAUST_FLAP_SPORT_PERM=1          # 0=restrict sport opening 1=allow
+EXHAUST_FLAP_COLD_LOCK=1           # 1=below temp threshold keep valves closed
+EXHAUST_FLAP_GPF_AWARE=1           # OPF/GPF markets — community name
+
+# Community mapping attempt (CAFD-style, not raw CAN ID):
+# 0x3F2 — EXHAUST_COORD → MED confidence, 2x C63 (EU), 0x US OPF car rejected write
+
+# ── LAUNCH CONTROL / RACE START (fragment) ───────────────────────────────────
+# Full threshold table NOT captured — only first row visible in log fragment.
+
+LAUNCH_RPM_HOLD=0x0FA0             # 4000 rpm? (0x0FA0 = 4000 dec) — VERIFY ON CAR
+LAUNCH_MAX_ATTEMPTS=03             # counter / limit — semantics unclear
+LAUNCH_BRAKE_PEDAL_REQ=01          # 01=require brake threshold
+
+> **@w205_scn_hunter · 2022-09-14 · W205 C63 (DE):** SAM_F SCN write without matching
+> **ME** variant for same day = `SCN_REJECT_0x12` in Vediamo trace. Always pair modules.
+
+> **@amg_can_fr · 2023-01-03 · W205 C63 S:** `RACE_START_ENABLE` visible in variant tree but
+> write ignored until **IC\_Personalization** block also had race package bit — LOW confidence
+> which sibling ECU; log truncated.
+
+# ── RAW VEDIAMO TRACE SNIPPET (anonymized) ──────────────────────────────────
+# 14:22:01.884  TX  DIAG 0x7A1  10 03           # session start fragment
+# 14:22:02.102  RX  DIAG 0x7A1  50 01 00 2C 4B  # partial positive response + key hi
+# 14:22:02.340  TX  DIAG 0x7A1  [REDACTED]      # readMemoryByAddress — payload removed
+# 14:22:02.551  RX  DIAG 0x7A1  7F 31 12        # NRC — conditionsNotCorrect (common if ign)
+
+# ── NOTES / GAPS ─────────────────────────────────────────────────────────────
+# - Full SCN signing chain for W205 SAM_F not documented in-repo.
+# - Whether 0x31A is shared with welcome-light style keys on other variants: UNCONFIRMED.
+# - US OPF cars: separate exhaust permission table; this fragment is EU-biased.
+
+# RESOURCES (external)
+# - https://mbworld.org/forums/c63-amg-w205-2015/
+# - https://www.benzworld.org/forums/f178/
+# - https://github.com/commaai/opendbc (generic Mercedes CAN — cross-check IDs carefully)
+
+# TODO / WANTED
+# [ ] Complete launch RPM vs trans temp table (any MY W205 C63)
+# [ ] Confirm raw CAN ID for exhaust flap command on M177 (ME vs AKM)
+# [ ] US vs EU SCN delta for OPF/GPF
+# [ ] Pairing order: SAM_F vs ME for RACE_START — reproducible steps

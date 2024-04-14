@@ -1,0 +1,70 @@
+# G30 BDC CAN Bus Logic Mapping — Community Research Log
+# Format: ADDRESS | MODULE | FUNCTION | KNOWN_VALUES | CONFIDENCE | SOURCE
+# Confidence: HIGH (verified multiple cars) / MED (2–3 cars) / LOW (single log, unconfirmed)
+# ============================================================================
+
+## MODULE: BDC_BODY2 (Interior + Logic Domain)
+# ────────────────────────────────────────────────────────────────────────────
+
+0x2B3 | BDC_BODY2 | DRL_Mode               | 00=off 01=full 02=dim      | HIGH | bimmerpost_thread_4421
+0x2B4 | BDC_BODY2 | DRL_Brightness         | 00-63 (hex, 0-100%)        | HIGH | esys_export_g30_2021
+0x2B7 | BDC_BODY2 | Cornering_Light_Enable | 00=dis 01=en               | HIGH | bimmercode_verified
+0x2C1 | BDC_BODY2 | FogLight_Override      | 00/01                      | MED  | single_user_log_DE
+0x2E9 | BDC_BODY2 | Rear_Fog_Logic         | 00=EU 01=US 02=off         | MED  | g30_forum_export
+0x2F0 | BDC_BODY2 | Taillight_Day_Dim_PCT  | 00-63                      | HIGH | esys_cafd_confirmed
+0x31A | BDC_BODY2 | Welcome_Light_Duration | 0A=10s 1E=30s 3C=60s       | HIGH | bimmercode_verified
+0x31B | BDC_BODY2 | Goodbye_Light_Duration | 0A-3C                      | MED  | community_log_2022
+0x322 | BDC_BODY2 | Interior_Delay_Illum   | 00-1E (seconds)            | LOW  | single_log
+0x3A0 | BDC_BODY2 | Auto_Lock_Speed_KMH    | 1E=30 28=40 32=50          | HIGH | multiple_verified
+0x3A1 | BDC_BODY2 | Auto_Unlock_On_Park    | 00=off 01=on               | HIGH | bimmercode_verified
+0x3B2 | BDC_BODY2 | Mirror_Fold_On_Lock    | 00/01                      | MED  | g30_us_thread
+
+## MODULE: BDC_BODY1 (Exterior Lighting Domain)
+# ────────────────────────────────────────────────────────────────────────────
+
+0x4A1 | BDC_BODY1 | AngelEye_Brightness    | 00-63                      | MED  | esys_cafd_partial
+0x4C1 | BDC_BODY1 | Ambient_Zone1_RGB      | RGB packed (3 bytes)       | LOW  | single_research_log
+0x4C2 | BDC_BODY1 | Ambient_Zone2_RGB      | RGB packed                 | LOW  | single_research_log
+0x4C3 | BDC_BODY1 | Ambient_Zone3_RGB      | UNCONFIRMED                | LOW  | unverified
+0x4D0 | BDC_BODY1 | Adaptive_LED_Enable    | 00/01                      | HIGH | bimmercode_verified
+0x4D1 | BDC_BODY1 | Matrix_LED_Logic       | 00=basic 01=full matrix    | HIGH | esys_m550i_log
+0x4E0 | BDC_BODY1 | Headlight_Wash_Enable  | 00/01                      | MED  | forum_de_thread
+
+## MODULE: ZGW (Central Gateway)
+# ────────────────────────────────────────────────────────────────────────────
+
+0x100 | ZGW       | Gateway_Mode           | 00=normal 01=transport     | HIGH | standard
+0x101 | ZGW       | Retrofit_Enable        | varies by option           | MED  | g30_retrofit_log
+0x110 | ZGW       | OTA_Flag               | 00/01 — caution if set     | LOW  | single_observation
+
+## RAW LOG EXCERPT — Session 2023-08 (G30 530i, production 2020)
+# Tool: SavvyCAN + ENET
+# Filter: K-CAN3, IDs 0x200–0x500
+# ────────────────────────────────────────────────────────────────────────────
+
+# Timestamp  | ID    | DLC | Data
+  0.000000   | 0x2B3 |  1  | 01
+  0.000012   | 0x2B4 |  1  | 3F
+  0.000025   | 0x2F0 |  1  | 28
+  0.000040   | 0x31A |  1  | 1E
+  0.000055   | 0x3A0 |  1  | 28
+  0.000071   | 0x4D0 |  1  | 01
+  0.000083   | 0x4D1 |  1  | 01
+
+## NOTES
+# ────────────────────────────────────────────────────────────────────────────
+# - Addresses are CAFD-level, NOT raw CAN frame IDs
+# - Raw CAN frame IDs on K-CAN3 are multiplexed; use E-sys CAFD view for reliable mapping
+# - Always verify via "Read" before "Write" — values are VIN/option-dependent
+# - M550i has additional CAFD entries for S63 cooling logic (BDC_BODY2 ext.)
+# - xDrive variants have additional CAFD block for AHK (trailer hitch module) if equipped
+#
+# ⚠️  WARNING: Writing incorrect values to 0x3A0 (auto lock speed) has caused 
+#    DSC interaction faults on one reported case. Write incrementally and test.
+
+## TODO / WANTED
+# ────────────────────────────────────────────────────────────────────────────
+# - [ ] Ambient light zones 3–6 RGB mapping
+# - [ ] BDC_BODY1 headlight swivel/AFS logic addresses
+# - [ ] M Sport Display additional gauge coding (BDC interaction)
+# - [ ] Sunroof auto-close-on-rain logic address

@@ -1,0 +1,68 @@
+# Audi MLB-EVO — Gateway Research
+# Platform: MLB EVO (Modular Longitudinal Matrix — Evolution)
+# Vehicles: Audi A4/A5/A6/A7/A8/Q5/Q7/Q8, Porsche Cayenne (shared), Lamborghini Urus
+# Tool: VCDS (preferred) / OBD11 / Carista / ODIS
+
+## Platform Overview
+
+MLB EVO is Volkswagen Group's longitudinal engine platform introduced ~2016.
+Shared across Audi, Porsche, Bentley, and Lamborghini (with variant-specific modules).
+
+Key gateway: **ZAS** (Central Access System) + **BCM** (Body Control Module)
+
+## CAN Bus Topology
+
+```
+OBD Port
+  └── Gateway (ZAS / J533)
+        ├── CAN Powertrain (Engine/Trans)
+        ├── CAN Comfort (BCM, doors, lighting)
+        ├── CAN Extended (cameras, radar)
+        └── MOST/LVDS (MMI, media)
+```
+
+## Research Notes — Gateway Behavior
+
+Unlike BMW's ZGW, the Audi ZAS uses **VIN-based access levels**:
+- Level 0: Public (VCDS basic)
+- Level 1: Dealer (ODIS-S)
+- Level 2: Development (requires seed-key bypass or dev login)
+
+Level 2 access required for: torque limit removal, launch control unlock, adaptive cruise upper speed, matrix LED segment control.
+
+## Known CAN Frame IDs (Comfort Bus)
+
+| ID | Function | Notes |
+|---|---|---|
+| 0x3C0 | BCM heartbeat | 100ms cycle |
+| 0x3C1 | Door status | Bitmask |
+| 0x3C5 | Exterior light request | Bitmask, see below |
+| 0x3D0 | Ambient light state | RGB + zone |
+| 0x3D1 | Welcome/home light | Duration byte |
+| 0x4A0 | MMI display brightness | 0–100 |
+
+### Light Request Bitmask (0x3C5, byte 0)
+
+```
+Bit 0: Low beam
+Bit 1: High beam
+Bit 2: DRL
+Bit 3: Fog front
+Bit 4: Fog rear
+Bit 5: Indicator L
+Bit 6: Indicator R
+Bit 7: Hazard
+```
+
+## Community Notes
+
+> **`@vcds_audi_lab` (2022-02):** ZAS on 2022+ MLB EVO has new firmware with rolling authentication — static seed-key tables no longer work. Need to capture live session with valid dealer token.
+
+> **`@mlb_evo_research` (2023-11):** Matrix LED segment access is Level 2 only on Q8 but Level 1 on A7 — platform split possibly based on headlight unit supplier (Hella vs Marelli).
+
+## Resources
+
+- Ross-Tech VCDS: https://www.ross-tech.com
+- OBD11: https://www.obdeleven.com
+- Audi MLB EVO platform whitepaper: SAE 2018-01-0534 (paywalled)
+- VCDS coding database (community): https://www.audizine.com/forum/ *(search "VCDS MLB EVO")*
